@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nigeria Weather Forecast</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🌤️ Nigeria Weather Forecast</h1>
+        <p class="subtitle">Real-time weather for all 36 states + FCT</p>
+        
+        <!-- Search Box with Dropdown -->
+        <div class="search-container">
+            <div class="search-box">
+                <input 
+                    type="text" 
+                    id="cityInput" 
+                    placeholder="Search city, capital, or state..." 
+                    autocomplete="off"
+                    oninput="filterLocations(this.value)"
+                    onfocus="showDropdown()"
+                >
+                <button onclick="getWeather()">Search</button>
+            </div>
+            
+            <!-- Location Dropdown -->
+            <div id="locationDropdown" class="location-dropdown hidden">
+                <div class="dropdown-header">
+                    <span>🇳🇬 Select Nigerian Location</span>
+                    <button onclick="hideDropdown()" class="close-btn">×</button>
+                </div>
+                <div class="dropdown-stats" id="dropdownStats"></div>
+                <div id="dropdownList" class="dropdown-list"></div>
+            </div>
+        </div>
+        
+        <!-- Quick State Buttons -->
+        <div class="quick-states">
+            <p>Popular:</p>
+            <button onclick="quickSearch('Lagos')" class="state-btn">Lagos</button>
+            <button onclick="quickSearch('Abuja')" class="state-btn">Abuja</button>
+            <button onclick="quickSearch('Kano')" class="state-btn">Kano</button>
+            <button onclick="quickSearch('Ibadan')" class="state-btn">Ibadan</button>
+            <button onclick="quickSearch('Port Harcourt')" class="state-btn">PH</button>
+            <button onclick="quickSearch('Benin City')" class="state-btn">Benin</button>
+        </div>
+        
+        <!-- OR divider -->
+        <div class="or-divider">
+            <span>OR</span>
+        </div>
+        
+        <!-- Geolocation Button -->
+        <button onclick="getLocationWeather()" class="location-btn">
+            📍 Use My Location
+        </button>
+        
+        <!-- Loading Spinner -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p id="loadingText">Fetching weather data...</p>
+        </div>
+        
+        <!-- Error Message -->
+        <p id="error" class="error"></p>
+        
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state">
+            <p class="big-emoji">🌍</p>
+            <h3>Discover Weather Across Nigeria</h3>
+            <p>Search for any city, state capital, or use your location</p>
+            <div class="nigeria-stats">
+                <div class="stat">
+                    <span class="stat-number">37</span>
+                    <span class="stat-label">States</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">200+</span>
+                    <span class="stat-label">Cities</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Offline State -->
+        <div id="offlineState" class="offline-state hidden">
+            <p class="big-emoji">📡</p>
+            <h3>You're Offline</h3>
+            <p>Check your internet connection and try again</p>
+            <button onclick="checkConnection()" class="retry-btn">Retry</button>
+        </div>
+        
+        <!-- Weather Display -->
+        <div id="weatherCard" class="weather-card hidden">
+            <div class="location-badge" id="stateBadge"></div>
+            <h2 id="cityName"></h2>
+            <img id="weatherIcon" src="" alt="weather icon">
+            <p class="temperature" id="temperature"></p>
+            <p class="description" id="description"></p>
+            
+            <!-- Expanded Weather Details -->
+            <div class="details">
+                <div class="detail-box">
+                    <p>💧 Humidity</p>
+                    <p id="humidity"></p>
+                </div>
+                <div class="detail-box">
+                    <p>💨 Wind Speed</p>
+                    <p id="windSpeed"></p>
+                </div>
+                <div class="detail-box">
+                    <p>🌡️ Feels Like</p>
+                    <p id="feelsLike"></p>
+                </div>
+                <div class="detail-box">
+                    <p>📊 Pressure</p>
+                    <p id="pressure"></p>
+                </div>
+                <div class="detail-box">
+                    <p>👁️ Visibility</p>
+                    <p id="visibility"></p>
+                </div>
+                <div class="detail-box">
+                    <p>☁️ Cloudiness</p>
+                    <p id="cloudiness"></p>
+                </div>
+            </div>
+            
+            <!-- Sun Times -->
+            <div class="sun-times">
+                <div class="sun-box">
+                    <p>🌅 Sunrise</p>
+                    <p id="sunrise"></p>
+                </div>
+                <div class="sun-box">
+                    <p>🌇 Sunset</p>
+                    <p id="sunset"></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Saved Cities -->
+        <div id="savedCities" class="saved-cities hidden">
+            <h4>Recent Searches</h4>
+            <div id="savedList" class="saved-list"></div>
+        </div>
+        
+        <!-- 5-Day Forecast Section -->
+        <div id="forecastSection" class="forecast-section hidden">
+            <h3>5-Day Forecast</h3>
+            <div id="forecastContainer" class="forecast-container"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
