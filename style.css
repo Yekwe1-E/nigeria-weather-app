@@ -603,6 +603,14 @@ body.clear-night {
 body.foggy {
     background: linear-gradient(135deg, #757f9a 0%, #d7dde8 100%);
 }
+body.hot {
+    background: linear-gradient(135deg, #ff512f 0%, #dd2476 100%);
+}
+
+body.cold {
+    background: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+}
+
 
 /* Mobile responsive */
 @media (max-width: 600px) {
