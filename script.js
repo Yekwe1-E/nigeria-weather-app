@@ -7,7 +7,7 @@ const API_KEY = '18a28826b0b7bcbaee31866786fcff4a';
 const NIGERIA_LOCATIONS = {
     "Abia": {
         capital: "Umuahia",
-        cities: ["Aba", "Ohafia", "Arochukwu", "Isiala Ngwa", "Osisioma", "Ugwunagbo", "Arochukwu", "Bende"]
+        cities: ["Aba", "Ohafia", "Isiala Ngwa", "Osisioma", "Ugwunagbo", "Arochukwu", "Bende"]
     },
     "Adamawa": {
         capital: "Yola",
@@ -47,7 +47,7 @@ const NIGERIA_LOCATIONS = {
     },
     "Ebonyi": {
         capital: "Abakaliki",
-        cities: ["Afikpo", "Onueke", "Ishielu", "Izzi", "Ezza", "Ohaukwu", "Abakaliki", "Ikwo"]
+        cities: ["Afikpo", "Onueke", "Ishielu", "Izzi", "Ezza", "Ohaukwu", "Ikwo"]
     },
     "Edo": {
         capital: "Benin City",
@@ -99,7 +99,7 @@ const NIGERIA_LOCATIONS = {
     },
     "Lagos": {
         capital: "Ikeja",
-        cities: ["Lagos Island", "Ikorodu", "Epe", "Badagry", "Apapa", "Surulere", "Yaba", "Victoria Island", "Lekki", "Ikeja", "Ojo", "Amuwo-Odofin"]
+        cities: ["Lagos Island", "Ikorodu", "Epe", "Badagry", "Apapa", "Surulere", "Yaba", "Victoria Island", "Lekki", "Ojo", "Amuwo-Odofin"]
     },
     "Nasarawa": {
         capital: "Lafia",
@@ -158,7 +158,7 @@ const NIGERIA_LOCATIONS = {
 // Flatten all locations for search
 function getAllNigerianLocations() {
     let locations = [];
-    
+
     for (const [state, data] of Object.entries(NIGERIA_LOCATIONS)) {
         // Add state capital
         locations.push({
@@ -167,7 +167,7 @@ function getAllNigerianLocations() {
             type: 'capital',
             fullName: `${data.capital}, ${state}`
         });
-        
+
         // Add cities
         data.cities.forEach(city => {
             locations.push({
@@ -178,7 +178,7 @@ function getAllNigerianLocations() {
             });
         });
     }
-    
+
     return locations;
 }
 
@@ -194,7 +194,7 @@ function setAppState(state) {
     const forecastSection = document.getElementById('forecastSection');
     const emptyState = document.getElementById('emptyState');
     const offlineState = document.getElementById('offlineState');
-    
+
     // Hide all states first
     loading.classList.add('hidden');
     error.style.display = 'none';
@@ -202,7 +202,7 @@ function setAppState(state) {
     forecastSection.classList.add('hidden');
     emptyState.classList.add('hidden');
     offlineState.classList.add('hidden');
-    
+
     // Show requested state
     switch(state) {
         case 'loading':
@@ -230,10 +230,10 @@ function setAppState(state) {
 function showDropdown() {
     const dropdown = document.getElementById('locationDropdown');
     const stats = document.getElementById('dropdownStats');
-    
+
     // Show stats
     stats.innerHTML = `📍 ${ALL_LOCATIONS.length} locations available • Start typing to filter`;
-    
+
     renderDropdownList(ALL_LOCATIONS);
     dropdown.classList.remove('hidden');
 }
@@ -245,28 +245,28 @@ function hideDropdown() {
 function filterLocations(searchTerm) {
     const dropdown = document.getElementById('locationDropdown');
     const stats = document.getElementById('dropdownStats');
-    
+
     if (!searchTerm) {
         stats.innerHTML = `📍 ${ALL_LOCATIONS.length} locations available • Start typing to filter`;
         renderDropdownList(ALL_LOCATIONS);
         dropdown.classList.remove('hidden');
         return;
     }
-    
+
     searchTerm = searchTerm.toLowerCase();
-    
-    const filtered = ALL_LOCATIONS.filter(loc => 
-        loc.name.toLowerCase().includes(searchTerm) || 
+
+    const filtered = ALL_LOCATIONS.filter(loc =>
+        loc.name.toLowerCase().includes(searchTerm) ||
         loc.state.toLowerCase().includes(searchTerm)
     );
-    
+
     stats.innerHTML = `🔍 ${filtered.length} location${filtered.length !== 1 ? 's' : ''} found`;
-    
+
     if (filtered.length > 0) {
         renderDropdownList(filtered, searchTerm);
         dropdown.classList.remove('hidden');
     } else {
-        document.getElementById('dropdownList').innerHTML = 
+        document.getElementById('dropdownList').innerHTML =
             '<div class="location-item">❌ No locations found. Try another search.</div>';
         dropdown.classList.remove('hidden');
     }
@@ -274,19 +274,19 @@ function filterLocations(searchTerm) {
 
 function renderDropdownList(locations, highlightTerm = '') {
     const list = document.getElementById('dropdownList');
-    
+
     // Group by state
     const grouped = {};
     locations.forEach(loc => {
         if (!grouped[loc.state]) grouped[loc.state] = [];
         grouped[loc.state].push(loc);
     });
-    
+
     let html = '';
-    
+
     // Sort states alphabetically
     const sortedStates = Object.keys(grouped).sort();
-    
+
     sortedStates.forEach(state => {
         // Sort: capitals first, then cities alphabetically
         const sortedLocs = grouped[state].sort((a, b) => {
@@ -294,16 +294,18 @@ function renderDropdownList(locations, highlightTerm = '') {
             if (b.type === 'capital' && a.type !== 'capital') return 1;
             return a.name.localeCompare(b.name);
         });
-        
+
         sortedLocs.forEach(loc => {
             let displayName = loc.name;
-            
+
             // Highlight matching text
             if (highlightTerm) {
-                const regex = new RegExp(`(${highlightTerm})`, 'gi');
+                // Escape special regex characters to prevent crashes
+                const escapedTerm = highlightTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp(`(${escapedTerm})`, 'gi');
                 displayName = loc.name.replace(regex, '<span class="highlight">$1</span>');
             }
-            
+
             html += `
                 <div class="location-item" onclick="selectLocation('${loc.name}', '${loc.state}')">
                     <div>
@@ -315,29 +317,31 @@ function renderDropdownList(locations, highlightTerm = '') {
             `;
         });
     });
-    
+
     list.innerHTML = html || '<div class="location-item">No locations found</div>';
 }
 
 function selectLocation(cityName, stateName) {
     document.getElementById('cityInput').value = cityName;
     hideDropdown();
-    
+
     // Add state badge info
     document.getElementById('stateBadge').textContent = `📍 ${stateName} State`;
-    
+
     getWeather();
 }
 
 function quickSearch(city) {
     document.getElementById('cityInput').value = city;
-    
+
     // Find state for badge
     const location = ALL_LOCATIONS.find(loc => loc.name === city);
     if (location) {
         document.getElementById('stateBadge').textContent = `📍 ${location.state} State`;
+    } else {
+        document.getElementById('stateBadge').textContent = '📍 Nigeria';
     }
-    
+
     getWeather();
 }
 
@@ -347,39 +351,39 @@ function quickSearch(city) {
 async function getWeather() {
     const cityInput = document.getElementById('cityInput');
     const city = cityInput.value.trim();
-    
+
     if (!city) {
         showError('Please enter a city name');
         return;
     }
-    
+
     if (!navigator.onLine) {
         setAppState('offline');
         return;
     }
-    
+
     setAppState('loading');
     document.getElementById('loadingText').textContent = `Fetching weather for ${city}...`;
-    
+
     try {
         const currentResponse = await fetch(
             `https://api.openweathermap.org/data/2.5/weather?q=${city},NG&appid=${API_KEY}&units=metric`
         );
-        
+
         if (!currentResponse.ok) throw new Error('City not found');
-        
+
         const currentData = await currentResponse.json();
-        
+
         const forecastResponse = await fetch(
             `https://api.openweathermap.org/data/2.5/forecast?q=${city},NG&appid=${API_KEY}&units=metric`
         );
-        
+
         const forecastData = await forecastResponse.json();
-        
+
         displayWeather(currentData);
         displayForecast(forecastData);
         setAppState('success');
-        
+
     } catch (error) {
         setAppState('error');
         showError(`"${city}" not found. Please select from the dropdown or check spelling.`);
@@ -394,18 +398,18 @@ function displayWeather(data) {
     const windSpeed = document.getElementById('windSpeed');
     const feelsLike = document.getElementById('feelsLike');
     const weatherIcon = document.getElementById('weatherIcon');
-    
+
     const pressure = document.getElementById('pressure');
     const visibility = document.getElementById('visibility');
     const cloudiness = document.getElementById('cloudiness');
     const sunrise = document.getElementById('sunrise');
     const sunset = document.getElementById('sunset');
-    
+
     // Update basic info
     cityName.textContent = `${data.name}, ${data.sys.country}`;
     temperature.textContent = `${Math.round(data.main.temp)}°C`;
-    description.textContent = data.weather[0].description;
-    
+    description.textContent = data.weather[0] ? data.weather[0].description : '';
+
     // Update details
     humidity.textContent = `${data.main.humidity}%`;
     windSpeed.textContent = `${data.wind.speed} m/s`;
@@ -413,11 +417,11 @@ function displayWeather(data) {
     pressure.textContent = `${data.main.pressure} hPa`;
     visibility.textContent = `${(data.visibility / 1000).toFixed(1)} km`;
     cloudiness.textContent = `${data.clouds.all}%`;
-    
+
     // Convert sunrise/sunset
     const sunriseTime = new Date(data.sys.sunrise * 1000);
     const sunsetTime = new Date(data.sys.sunset * 1000);
-    
+
     sunrise.textContent = sunriseTime.toLocaleTimeString('en-US', {
         hour: '2-digit',
         minute: '2-digit'
@@ -426,14 +430,14 @@ function displayWeather(data) {
         hour: '2-digit',
         minute: '2-digit'
     });
-    
+
     // Update icon
-    const iconCode = data.weather[0].icon;
+    const iconCode = data.weather[0] ? data.weather[0].icon : '01d';
     weatherIcon.src = `https://openweathermap.org/img/wn/${iconCode}@4x.png`;
-    
+
     // Update background
-    updateBackground(data.weather[0].main, iconCode, data.main.temp);
-    
+    if (data.weather[0]) updateBackground(data.weather[0].main, iconCode, data.main.temp);
+
     // Save city
     saveCity(data.name);
 }
@@ -442,11 +446,11 @@ function updateBackground(condition, iconCode, temp) {
     const body = document.body;
     const cond = condition.toLowerCase();
     const isNight = iconCode.endsWith('n');
-    
+
     // Remove all classes
-    body.classList.remove('sunny', 'cloudy', 'rainy', 'snowy', 'thunderstorm', 
+    body.classList.remove('sunny', 'cloudy', 'rainy', 'snowy', 'thunderstorm',
         'clear-night', 'foggy', 'hot', 'cold');
-    
+
     // Apply weather-based background
     if (isNight && (cond.includes('clear') || cond.includes('few clouds'))) {
         body.classList.add('clear-night');
@@ -465,7 +469,7 @@ function updateBackground(condition, iconCode, temp) {
     } else {
         body.classList.add(isNight ? 'clear-night' : 'sunny');
     }
-    
+
     // Temperature extremes
     if (temp > 35) body.classList.add('hot');
     if (temp < 0) body.classList.add('cold');
@@ -474,46 +478,46 @@ function updateBackground(condition, iconCode, temp) {
 function displayForecast(data) {
     const forecastContainer = document.getElementById('forecastContainer');
     const forecastSection = document.getElementById('forecastSection');
-    
+
     forecastContainer.innerHTML = '';
-    
+
     const dailyForecasts = [];
     const seenDates = new Set();
-    
+
     for (const item of data.list) {
         const date = new Date(item.dt * 1000);
         const dateString = date.toDateString();
-        
+
         if (!seenDates.has(dateString)) {
             seenDates.add(dateString);
             dailyForecasts.push(item);
         }
         if (dailyForecasts.length >= 5) break;
     }
-    
+
     dailyForecasts.forEach((forecast, index) => {
         const date = new Date(forecast.dt * 1000);
-        
+
         let dayName;
         if (index === 0) dayName = 'Today';
         else if (index === 1) dayName = 'Tomorrow';
         else dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
-        
+
         const forecastItem = document.createElement('div');
         forecastItem.className = 'forecast-item';
-        
+
         forecastItem.innerHTML = `
             <div class="day-name">${dayName}</div>
-            <img src="https://openweathermap.org/img/wn/${forecast.weather[0].icon}@2x.png" 
+            <img src="https://openweathermap.org/img/wn/${forecast.weather[0].icon}@2x.png"
                  alt="${forecast.weather[0].description}">
             <div class="temp-high">${Math.round(forecast.main.temp_max)}°</div>
             <div class="temp-low">${Math.round(forecast.main.temp_min)}°</div>
             <div class="condition">${forecast.weather[0].main}</div>
         `;
-        
+
         forecastContainer.appendChild(forecastItem);
     });
-    
+
     forecastSection.classList.remove('hidden');
 }
 
@@ -525,39 +529,39 @@ function getLocationWeather() {
         showError('Geolocation is not supported by your browser');
         return;
     }
-    
+
     document.getElementById('loadingText').textContent = 'Detecting your location...';
     setAppState('loading');
-    
+
     navigator.geolocation.getCurrentPosition(
         async (position) => {
             const lat = position.coords.latitude;
             const lon = position.coords.longitude;
-            
+
             try {
                 document.getElementById('loadingText').textContent = 'Fetching weather data...';
-                
+
                 const currentResponse = await fetch(
                     `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
                 );
-                
+
                 if (!currentResponse.ok) throw new Error('Weather data not found');
-                
+
                 const currentData = await currentResponse.json();
-                
+
                 const forecastResponse = await fetch(
                     `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
                 );
-                
+
                 const forecastData = await forecastResponse.json();
-                
+
                 document.getElementById('cityInput').value = currentData.name;
                 document.getElementById('stateBadge').textContent = '📍 Current Location';
-                
+
                 displayWeather(currentData);
                 displayForecast(forecastData);
                 setAppState('success');
-                
+
             } catch (error) {
                 setAppState('error');
                 showError('Could not fetch weather for your location');
@@ -595,11 +599,11 @@ function checkConnection() {
 // ==========================================
 function saveCity(cityName) {
     let savedCities = JSON.parse(localStorage.getItem('weatherCities')) || [];
-    
+
     savedCities = savedCities.filter(c => c.toLowerCase() !== cityName.toLowerCase());
     savedCities.unshift(cityName);
     savedCities = savedCities.slice(0, 5);
-    
+
     localStorage.setItem('weatherCities', JSON.stringify(savedCities));
     displaySavedCities();
 }
@@ -608,16 +612,16 @@ function displaySavedCities() {
     const savedCities = JSON.parse(localStorage.getItem('weatherCities')) || [];
     const container = document.getElementById('savedList');
     const section = document.getElementById('savedCities');
-    
+
     if (savedCities.length === 0) {
         section.classList.add('hidden');
         return;
     }
-    
+
     container.innerHTML = savedCities.map(city => `
         <span class="saved-city" onclick="quickSearch('${city}')">${city}</span>
     `).join('');
-    
+
     section.classList.remove('hidden');
 }
 
